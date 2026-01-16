@@ -1,0 +1,19 @@
+# Install Modular PowerShell Profile
+$dotfilesRoot = Split-Path $PSScriptRoot
+$profileDest = $PROFILE
+$profileDir = Split-Path $profileDest
+
+Write-Host "Installing modular profile..." -ForegroundColor Cyan
+
+# Backup
+if (Test-Path $profileDest) {
+    Copy-Item $profileDest "$profileDest.backup" -Force
+    Write-Host "Backed up existing profile" -ForegroundColor Green
+}
+
+# Copy files
+Copy-Item "$dotfilesRoot\windows\powershell\Profile.ps1" $profileDest -Force
+Copy-Item "$dotfilesRoot\windows\powershell\modules" "$profileDir\modules" -Recurse -Force
+Copy-Item "$dotfilesRoot\windows\powershell\scripts" "$profileDir\scripts" -Recurse -Force
+
+Write-Host "Installed! Restart PowerShell." -ForegroundColor Green
