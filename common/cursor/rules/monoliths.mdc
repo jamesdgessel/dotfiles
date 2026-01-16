@@ -1,0 +1,10 @@
+---
+description: "Prohibit monolithic files; enforce small, focused files"
+alwaysApply: true
+---
+
+# No Monoliths
+
+**Maximum 200 lines per file.** One responsibility per file. If >200 lines, split it.
+
+Never create large files. Never let files grow unchecked. Break down immediately.

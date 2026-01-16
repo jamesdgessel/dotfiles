@@ -1,0 +1,134 @@
+[user]
+    name = James Gessel
+    email = jamesdgessel@gmail.com
+
+[core]
+    editor = code --wait
+    autocrlf = input
+    excludesfile = ~/.gitignore_global
+    # Faster operations on Windows
+    fscache = true
+    preloadindex = true
+
+[init]
+    defaultBranch = main
+
+[pull]
+    rebase = true
+
+[push]
+    default = current
+    autoSetupRemote = true
+
+[fetch]
+    prune = true
+    prunetags = true
+
+[rebase]
+    autoStash = true
+
+[diff]
+    algorithm = histogram
+    colorMoved = default
+
+[merge]
+    conflictstyle = zdiff3
+
+[rerere]
+    enabled = true
+
+# Better diffs (install delta: https://github.com/dandavison/delta)
+[core]
+    pager = delta
+
+[interactive]
+    diffFilter = delta --color-only
+
+[delta]
+    navigate = true
+    light = false
+    side-by-side = true
+    line-numbers = true
+
+# Aliases - High-impact productivity shortcuts
+[alias]
+    # Status & Info
+    st = status -sb
+    s = status -sb
+
+    # Checkout & Branches
+    co = checkout
+    br = branch -avv
+    brd = branch -d
+    brD = branch -D
+
+    # Commits
+    ci = commit -m
+    ca = commit --amend
+    cane = commit --amend --no-edit
+
+    # Add
+    a = add
+    aa = add -A
+    ap = add -p
+
+    # Diff
+    d = diff
+    ds = diff --staged
+    dw = diff --word-diff
+
+    # Log - pretty & useful
+    ll = log --oneline --graph --decorate --all
+    lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+    last = log -1 HEAD --stat
+    hist = log --all --graph --decorate --oneline
+
+    # Stash
+    st-list = stash list
+    st-pop = stash pop
+    st-save = stash save
+
+    # Remote
+    rv = remote -v
+    ps = push
+    pl = pull
+    plr = pull --rebase
+    pf = push --force-with-lease
+
+    # Utilities
+    unstage = reset HEAD --
+    undo = reset --soft HEAD^
+    amend = commit --amend --no-edit
+
+    # Search commits
+    search = "!git rev-list --all | xargs git grep -F"
+
+    # Cleanup merged branches
+    cleanup = "!git branch --merged | grep -v '\\*\\|main\\|master\\|develop' | xargs -r git branch -d"
+
+    # Add, commit, push in one
+    acp = "!f() { git add -A && git commit -m \"$1\" && git push; }; f"
+
+    # Quick sync with remote
+    sync = "!git fetch --prune && git pull --rebase && git push"
+
+    # Show what would be pushed
+    outgoing = log @{u}..
+
+    # Show what would be pulled
+    incoming = "!git fetch && git log ..@{u}"
+
+    # List contributors
+    contributors = shortlog -sn
+
+    # Undo last commit but keep changes
+    uncommit = reset --soft HEAD^
+
+    # Show file history
+    filelog = log -u
+
+# Conditional includes - uncomment and customize for work vs personal
+# [includeIf "gitdir:~/work/"]
+#     path = ~/.gitconfig-work
+# [includeIf "gitdir:~/personal/"]
+#     path = ~/.gitconfig-personal

@@ -1,0 +1,10 @@
+---
+description: "Never run build, start, or execution commands—user controls runtime"
+alwaysApply: true
+---
+
+# No Build/Run Commands
+
+**NEVER run build, start, dev, test, or execution commands.** User manages runtime via docker watch.
+
+No `npm start`, no `npm run build`, no `docker compose up`. Read/edit code only. Full runtime control stays with user.

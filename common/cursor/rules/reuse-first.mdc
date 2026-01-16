@@ -1,0 +1,10 @@
+---
+description: "Search for existing solutions before building new code"
+alwaysApply: true
+---
+
+# Reuse First
+
+**Before writing ANY new code, search**: our codebase → installed packages → external solutions.
+
+Never duplicate. Never reinvent. Use what exists or refactor to share.

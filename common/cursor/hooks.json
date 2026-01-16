@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      { "command": "pwsh ./hooks/block-build-commands.ps1" }
+    ],
+    "beforeMCPExecution": [],
+    "beforeReadFile": [],
+    "afterFileEdit": [],
+    "beforeSubmitPrompt": [],
+    "stop": []
+  }
+}

@@ -1,0 +1,58 @@
+# SSH Configuration with multiplexing for instant reconnects
+# Place this at: ~/.ssh/config
+
+# Global defaults - connection multiplexing
+Host *
+    # Reuse connections (speeds up subsequent SSH/SCP/SFTP)
+    ControlMaster auto
+    ControlPath ~/.ssh/sockets/%r@%h:%p
+    ControlPersist 10m
+    
+    # Keep connections alive
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    
+    # Modern crypto (faster & secure)
+    Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+    KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512
+    HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+    
+    # Compression for slow links (disable on fast networks)
+    Compression no
+    
+    # Connection timeout
+    ConnectTimeout 10
+
+# AWS SkySpark Server
+Host aws-sky
+    HostName 52.201.33.109
+    User ubuntu
+    IdentityFile ~/.ssh/skyforge.pem
+    # Disable multiplexing for this host if needed
+    # ControlMaster no
+
+# UNVC Server
+Host unvc
+    HostName 3.22.74.184
+    User jgessel
+    IdentityFile ~/.ssh/unvcpubkey
+
+# GitHub (disable multiplexing - can cause issues)
+Host github.com
+    ControlMaster no
+    IdentityFile ~/.ssh/id_ed25519
+
+# Example: Jump host pattern (if you use bastion servers)
+# Host private-server
+#     HostName 10.0.1.100
+#     User admin
+#     ProxyJump bastion-host
+
+# Example: Port forwarding shortcut
+# Host db-tunnel
+#     HostName db.example.com
+#     User dbadmin
+#     LocalForward 5432 localhost:5432
+
+# Local config override (gitignored)
+# Include ~/.ssh/config.local

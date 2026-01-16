@@ -1,0 +1,156 @@
+---
+globs: *.trio
+alwaysApply: false
+---
+
+# Trio Syntax - Formatting Rules for LLM
+
+## Overview
+
+Trio = "Text Record Input/Output". Plain text format for Haystack data. Semi-subset of YAML.
+
+## Critical Formatting Rules
+
+### Entity Separation
+
+- ALWAYS separate entities with "---" (3+ dashes on their own line)
+- MUST have blank line before and after separator (except file start/end)
+
+### Tag Format
+
+- ONE tag per line: `name:val`
+- NO spaces before colon
+- ONE space after colon (optional for multiline)
+- Marker tags: just tag name, no colon or value
+- Tag order: definition tags first, then alphabetical
+
+### Value Types & Encoding
+
+1. **Marker**: No value, no colon → `site`
+2. **String**:
+   - Quoted: `dis: "Site 1"`
+   - Unquoted (safe chars A-Za-z\_): `strTag: simple_value`
+3. **Number with Unit**: NO space between number and unit → `area: 3702ft²`
+4. **Coord**: `geoCoord: C(37.5458,-77.4491)`
+5. **Ref**: `siteRef: @building-1`
+6. **Boolean**: Use `T` or `F` (Zinc syntax)
+7. **List**: Zinc syntax → `val: [1,2,3]`
+8. **Dict**: Zinc syntax → `val: {dis:"Dict!" foo}`
+
+### Multiline Strings
+
+- Colon followed by newline, then indented content
+- Indentation: 2 spaces (consistent throughout file)
+- Terminated by first non-indented line
+
+```
+summary:
+  This spans multiple lines
+  Each line indented 2 spaces
+```
+
+### Nested Data Structures
+
+1. **Inline Lists**: `children: [{fan, motor}, {damper, actuator}]`
+2. **Multiline Lists with bracket prefix**:
+
+```
+children: [
+  {fan, motor, equip},
+  {damper, actuator, equip},
+]
+```
+
+3. **Zinc-nested**: Prefix with `Zinc:`
+
+```
+val: Zinc:
+  ver:"3.0"
+  a,b
+  1,2
+```
+
+### Comments
+
+- Line comments: `// comment text`
+- MUST be on their own line or at line end
+- NO inline comments mid-value
+
+## Formatting Examples
+
+### Simple Entity
+
+```trio
+dis: "VAV-01"
+vav
+equip
+siteRef: @site-123
+area: 250ft²
+```
+
+### Entity with Multiline String
+
+```trio
+dis: "Main Site"
+site
+geoAddr: "123 Main St"
+notes:
+  This is a multiline description
+  that spans several lines
+```
+
+### Entity with Nested List
+
+```trio
+def: ^myEquip
+equip
+children: [
+  {fan, motor, equip},
+  {damper, actuator, equip},
+]
+```
+
+### Multiple Entities
+
+```trio
+dis: "Site 1"
+site
+area: 3702ft²
+geoCoord: C(37.5458,-77.4491)
+
+---
+
+dis: "Site 2"
+site
+area: 5000ft²
+
+---
+
+dis: "VAV-01"
+vav
+equip
+siteRef: @site-1
+```
+
+## Validation Checklist
+
+- [ ] Entities separated by "---" with blank lines
+- [ ] One tag per line
+- [ ] No space before colon
+- [ ] Multiline strings properly indented (2 spaces)
+- [ ] Numbers with units have NO space
+- [ ] Marker tags have no colon
+- [ ] Zinc values use proper syntax (T/F, refs with @, etc)
+- [ ] Comments on separate lines with //
+- [ ] Consistent indentation throughout
+
+## Common Errors to Avoid
+
+- ❌ `area : 100ft²` (space before colon)
+- ❌ `area: 100 ft²` (space in unit)
+- ❌ `site:` (marker with colon)
+- ❌ Missing blank lines around ---
+- ❌ Inconsistent indentation
+- ✅ `area: 100ft²`
+- ✅ `site`
+- ✅ Proper spacing and structure

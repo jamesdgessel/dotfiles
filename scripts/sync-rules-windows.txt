@@ -1,0 +1,14 @@
+# Cursor Rules Sync (Windows)
+param([switch]$DryRun)
+$src = "C:\Users\SkyForge\code-env\Code\skyforge\.cursor\rules"
+$dst = "$PSScriptRoot\..\backup\cursor-rules"
+if (-not (Test-Path $src)) { Write-Host "No rules found" -ForegroundColor Red; exit 1 }
+New-Item -ItemType Directory -Path $dst -Force | Out-Null
+$files = Get-ChildItem -Path $src -Filter "*.mdc" -Recurse
+foreach ($f in $files) {
+    $rel = $f.FullName.Substring($src.Length + 1)
+    $dest = Join-Path $dst $rel
+    New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+    if ($DryRun) { Write-Host "[DRY] $rel" -ForegroundColor Gray }
+    else { Copy-Item $f.FullName $dest -Force; Write-Host "✓ $rel" -ForegroundColor Green }
+}

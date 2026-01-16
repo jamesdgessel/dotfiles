@@ -1,0 +1,143 @@
+---
+globs: *.axon,*.trio
+alwaysApply: false
+---
+
+# Axon Common Functions Reference
+
+## String Functions
+
+`capitalize()`, `contains()`, `decapitalize()`, `endsWith()`, `index()`, `indexr()`, `isEmpty()`, `isTagName()`, `lower()`, `replace()`, `size()`, `split()`, `startsWith()`, `toTagName()`, `toStr()`, `trim()`, `trimStart()`, `trimEnd()`, `upper()`
+
+**Key patterns**:
+
+- Convert to string: `123.toStr` → `"123"`
+- Concat: `"num=" + 3` → `"num=3"`
+- Slice: `"hi world"[3..-2]` → `"worl"`
+- Split: `"a,b,c".split(",")` → `["a", "b", "c"]`
+
+## Date/Time Functions
+
+`date()`, `dateTime()`, `day()`, `dayOfYear()`, `dst()`, `firstOfMonth()`, `fromJavaMillis()`, `hour()`, `isLeapYear()`, `isWeekday()`, `isWeekend()`, `lastOfMonth()`, `minute()`, `month()`, `now()`, `nowTicks()`, `numDaysInMonth()`, `second()`, `startOfWeek()`, `time()`, `toJavaMillis()`, `toTimeZone()`, `today()`, `tz()`, `weekOfYear()`, `weekday()`, `year()`, `yesterday()`
+
+**Key patterns**:
+
+- Current: `now()` (DateTime), `today()` (Date), `yesterday()`
+- Arithmetic: `today() + 1day`, `now() + 1hr`
+- Construct: `dateTime(2023-03-14, 0:00, "New_York")`
+- Extract: `now().date`, `now().time`, `now().tz`, `today().year`
+- Convert timezone: `now().toTimeZone("UTC")`
+
+## Date Span Functions
+
+`eachDay()`, `eachMonth()`, `end()`, `lastMonth()`, `lastQuarter()`, `lastWeek()`, `lastYear()`, `numDays()`, `pastMonth()`, `pastWeek()`, `pastYear()`, `start()`, `thisMonth()`, `thisQuarter()`, `thisWeek()`, `thisYear()`, `toDateSpan()`, `toSpan()`
+
+**Key patterns**:
+
+- Current periods: `thisWeek()`, `thisMonth()`, `thisQuarter()`, `thisYear()`
+- Past periods: `pastWeek()` (7 days), `pastMonth()` (30 days), `pastYear()` (365 days)
+- Last periods: `lastWeek()`, `lastMonth()`, `lastQuarter()`, `lastYear()`
+- Construct: `toDateSpan(2023-01-01..2023-02-28)`, `toDateSpan(2023-02)`
+- Iterate: `eachDay(2024-02) (d) => echo(d)`
+
+## URI Functions
+
+`uriBasename()`, `uriDecode()`, `uriEncode()`, `uriExt()`, `uriHost()`, `uriIsDir()`, `uriName()`, `uriPath()`, `uriPathStr()`, `uriPort()`, `uriScheme()`
+
+**Key patterns**:
+
+- `` `/a/b/file.txt`.uriName `` → `"file.txt"`
+- `` `/a/b/file.txt`.uriBasename `` → `"file"`
+- `` `http://host:81/path`.uriScheme `` → `"http"`
+
+## List Functions
+
+`add()`, `addAll()`, `all()`, `any()`, `concat()`, `contains()`, `each()`, `find()`, `findAll()`, `first()`, `flatMap()`, `fold()`, `get()`, `index()`, `indexr()`, `insert()`, `insertAll()`, `isEmpty()`, `last()`, `map()`, `moveTo()`, `remove()`, `set()`, `size()`, `sort()`, `sortr()`, `unique()`
+
+**Key patterns**:
+
+- Access: `x[2]`, `x.first`, `x.last`, `x[1..-1]` (slice)
+- Search: `x.contains(20)`, `x.index(30)`, `x.find v => v > 10`
+- Transform: `x.map v => v*2`, `x.findAll v => v < 20`
+- Aggregate: `x.fold(sum)`, `x.all v => v<20`, `x.any v => v>10`
+- Modify (returns new): `x.add(40)`, `x.set(2, 99)`, `x.remove(1)`
+- Sort: `y.sort`, `y.sortr`, `y.sort((a,b)=>a.size<=>b.size)`
+- Iterate: `x.each v => echo(v)`
+
+## Dict Functions
+
+`all()`, `any()`, `dis()`, `each()`, `find()`, `findAll()`, `get()`, `has()`, `isEmpty()`, `map()`, `missing()`, `names()`, `remove()`, `set()`, `trap()`, `vals()`
+
+**Key patterns**:
+
+- Access: `d["key"]` (null if missing), `d->key` (error if missing)
+- Check: `d.has("key")`, `d.missing("key")`
+- Keys/vals: `d.names`, `d.vals`
+- Display: `d.dis`, `d.dis("key")`
+- Modify (returns new): `d.set("key", val)`, `d.remove("key")`
+- Transform: `d.map v => v+"!"`, `d.findAll v => v.isDate`
+- Iterate: `d.each((v, k) => echo(k + ": " + v))`
+
+## Grid Functions
+
+`addCol()`, `addColMeta()`, `addMeta()`, `addRow()`, `addRows()`, `all()`, `any()`, `col()`, `cols()`, `colNames()`, `colToList()`, `each()`, `find()`, `findAll()`, `first()`, `flatMap()`, `foldCol()`, `foldCols()`, `get()`, `gridRowsToDict()`, `gridColsToDict()`, `has()`, `isEmpty()`, `join()`, `joinAll()`, `keepCols()`, `last()`, `map()`, `meta()`, `missing()`, `removeCol()`, `removeCols()`, `renameCol()`, `reorderCols()`, `rowToList()`, `size()`, `sort()`, `sortr()`, `toGrid()`, `unique()`
+
+**Key patterns**:
+
+- Create: `[{a:1}, {a:2}].toGrid`
+- Access: `g[1]`, `g[0..1]` (slice), `g.first`, `g.last`
+- Columns: `g.cols`, `g.colNames`, `g.col("name")`, `g.colToList("area")`
+- Meta: `g.meta`, `g.col("dis").meta`
+- Aggregate: `g.foldCol("area", sum)`, `g.any r => r->area > 2000`
+- Transform: `g.map r => r.set("new", val)`, `g.findAll r => r->area < 2000`
+- Sort: `g.sort("col")`, `g.sortr("col")`
+- Columns modify: `g.addCol("name") r => expr`, `g.removeCol("name")`, `g.keepCols(["a","b"])`
+- Rows modify: `g.addRow({...})`, `g.addRows([{...}])`
+- Join: `g.join(h, "key")`
+
+## Regex Functions
+
+`reMatches()`, `reFind()`, `reFindAll()`, `reGroups()`
+
+**Key patterns**:
+
+- Match entire: `reMatches(r"AHU-(\d+)", "AHU-10")` → `true`
+- Find substring: `reFind(r"AHU-(\d+)", "Store-2 AHU-3")` → `"AHU-3"`
+- Find groups: `reGroups(r"(Clg|Hgt)-(\d+)", "Hgt-7")` → `["Hgt-7", "Hgt", "7"]`
+- **ALWAYS use raw strings** `r""` for regex to avoid escaping backslashes
+
+## Read/Query Functions
+
+**CRITICAL**: Queries are passed as bare filter expressions, NOT strings
+
+**Key patterns**:
+
+- Simple read: `site`, `equip and siteRef==xxx`, `point and equipRef==xxx`
+- Expanded: `readAll(filter)`, `read(filter)`, `readById(id)`
+- Chaining: `equip and siteRef->dis=="Foo"` (auto-resolve refs)
+- With history: `readAll(point and equipRef==xxx).hisRead(2009-10-03)`
+
+## History Functions (SkySpark)
+
+`hisRead()`, `hisRollup()`, `hisMap()`, `hisFindAll()`, `hisFindPeriods()`, `hisDailyProfile()`, `hisFlatten()`, `hisPeriodIntersection()`
+
+**Key patterns**:
+
+- Read: `points.hisRead(2009-10-03)`, `points.hisRead(2009-10)`, `points.hisRead(pastWeek)`
+- Rollup: `.hisRollup(max, 1day)`, `.hisRollup(sum, 1mo)`
+- Filter: `.hisFindAll(v => v > 200)`, `.hisFindPeriods(v => v > 75)`
+
+## Definition Functions
+
+`def()`, `defs()`, `conjuncts()`, `tags()`, `terms()`
+
+**Key patterns**:
+
+- Lookup: `def(^site)`, `def("site")`
+- List: `defs()` (all), `tags()` (only tags)
+
+## Math/Aggregate Functions
+
+`sum`, `min`, `max`, `avg`, `count`
+
+**Usage**: Passed as function refs to fold/rollup operations

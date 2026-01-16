@@ -1,0 +1,10 @@
+---
+description: "Write clean, readable, maintainable code"
+alwaysApply: true
+---
+
+# Clean Code
+
+**Code is read 10x more than written.** Clear names. Single responsibility. No magic numbers. No clever tricks.
+
+Type everything. Document complex logic. Delete dead code immediately. Leave it cleaner than you found it.

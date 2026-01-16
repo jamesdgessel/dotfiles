@@ -1,0 +1,10 @@
+---
+description: "Optimize for performance and bundle size"
+alwaysApply: true
+---
+
+# Performance First
+
+**Every line costs.** Avoid heavy dependencies. Lazy-load. Memoize. Tree-shake.
+
+No bloat. No unnecessary abstractions. No premature optimization—but measure and optimize hot paths.

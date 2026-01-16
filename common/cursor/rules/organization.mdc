@@ -1,0 +1,10 @@
+---
+description: "Maintain logical, predictable file organization"
+alwaysApply: true
+---
+
+# Organization
+
+Files belong in **logical, discoverable locations**. Group by feature/domain, not by type.
+
+Related code lives together. Clear naming. Consistent structure. Find any file in <10 seconds.

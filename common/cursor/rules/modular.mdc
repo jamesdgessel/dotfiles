@@ -1,0 +1,10 @@
+---
+description: "Enforce modular, composable, reusable architecture"
+alwaysApply: true
+---
+
+# Modular & Composable
+
+Every component/function must be **reusable and composable**. Build small units that combine.
+
+Never write code twice. Never hard-code. Always parameterize. Always extract shared logic.

@@ -1,0 +1,119 @@
+---
+globs: *.axon,*.trio
+alwaysApply: false
+---
+
+# Axon Syntax Rules
+
+## CRITICAL: Axon is NOT JavaScript - Core Differences
+
+**NEVER treat Axon like JavaScript.** Follow these rules exactly:
+
+### Variable Definition & Assignment
+
+- **MUST use `:` for initial definition**: `x: 5`
+- **MUST use `=` for reassignment ONLY**: `x = x + 1`
+- **NEVER define with `=`**: `x = 5` is WRONG - this will error if x doesn't exist
+- Variables can be reassigned anywhere in function scope after definition
+
+### Function Definition (Lambdas)
+
+- **ALWAYS use `=>` for lambdas**, NEVER use `function` keyword
+- Single param: `x => x * x` (parens optional)
+- Multiple params: `(x, y) => x + y`
+- No params: `() => "value"`
+- Default params: `(a, b:2) => a + b`
+- Block body uses `do...end`: `(x) => do\n  result: x * 2\n  result\nend`
+
+### String Literals
+
+- **Standard strings**: `"hello"` (use `\n`, `\"` escapes)
+- **Triple quote**: `"""multi\nline"""` (no need to escape single `"`)
+- **Raw strings**: `r"\foo\"` (no escapes, good for regex)
+- **MUST escape `$`**: `"\$100"` (reserved for future interpolation)
+
+### Operators & Syntax
+
+- **Comparison**: `<`, `<=`, `>`, `>=`, `<=>`, `==`, `!=`
+- **Boolean**: `and`, `or`, `not` (NEVER use `&&`, `||`, `!`)
+- **Math**: `+`, `-`, `*`, `/`
+- **Index**: `list[0]`, `dict["key"]`, `grid[1]`
+- **Trap**: `dict->key` (throws if missing), `id->foo` (auto-resolves readById)
+- **Dot call**: `func().method()` or `func().method` (pipeline style)
+
+### Collections
+
+- **List**: `[1, 2, 3]`, `[]` (empty)
+- **Dict**: `{foo:6}`, `{foo}` (marker), `{-foo}` (remove), `{}` (empty)
+- **Grid**: Create from list: `[{a:1}, {a:2}].toGrid`
+
+### Control Flow
+
+- **If expr**: `if (cond) expr else expr` or `if (cond) do...end else do...end`
+- **NEVER use braces `{}`** for blocks - ALWAYS `do...end`
+- **Can omit `end` before `else`**: Valid to write `if (...) do\n...\nelse do\n...\nend`
+
+### Try/Catch
+
+- **Format**: `try do...catch (ex) do...end` or `try expr catch expr`
+- **Can omit `end` before `catch`**: Valid to write `try do\n...\ncatch do\n...\nend`
+- **Errors are dicts** with `err` marker and `dis` message
+- **Throw**: `throw "msg"` or `throw {dis:"msg", ...}`
+
+### Return & Scoping
+
+- **Last expression is return value** (implicit return)
+- **Explicit return**: `return value` (short-circuits function)
+- **No block scoping**: `if/do/try` blocks DON'T create new scopes
+- **Lexical scoping**: Nested functions close over outer variables
+
+### Partial Application
+
+- **Use `_` placeholder**: `add(_, 1)` creates new function
+- Example: `inc: add(_, 1)` then `inc(3)` >> `4`
+
+### Trailing Lambda
+
+- **Pull last lambda arg outside parens**: `list.sort() (x,y) => x<=>y`
+- **Single param can omit parens**: `list.map x => -x` is OK
+- **Multi-param needs parens**: `list.sort() (x,y) => ...` is OK
+
+### Dot Call Chaining
+
+- **Pipeline results**: `a().b().c()` equivalent to `c(b(a()))`
+- **Can omit parens if no args**: `today().year.toStr`
+- **Common pattern**: `readAll(kw).hisRead(2009).hisRollup(max, 1day)`
+
+### Comments
+
+- **Single line**: `// comment`
+- **NEVER use `/* */`** - not supported in Axon
+
+### Literals
+
+- **Null**: `null`
+- **Bool**: `true`, `false`
+- **Number**: `4`, `-91`, `10_000`, `9.23kg`, `5.4e-45`, `74.2°F`, `5min`
+- **Date**: `2010-01-27` (YYYY-MM-DD)
+- **Time**: `3:45`, `08:12:05` (24-hour, [h]h:mm[:ss])
+- **Range**: `0..100`, `2010-01-01..2010-01-31`
+- **Uri**: `` `io/sites.csv` `` (backticks)
+- **DateTime**: `dateTime(2012-10-19, 12:30)` (function, not literal)
+- **Coord**: `coord(37.55, -77.55)` (function, not literal)
+
+### Common Pitfalls to AVOID
+
+1. ❌ `x = 5` for first definition → ✅ `x: 5`
+2. ❌ `function() {}` → ✅ `() => ...` or `() => do...end`
+3. ❌ `if (x) { ... }` → ✅ `if (x) do...end`
+4. ❌ `&&`, `||`, `!` → ✅ `and`, `or`, `not`
+5. ❌ `/* comment */` → ✅ `// comment`
+6. ❌ `x++` or `x += 1` → ✅ `x = x + 1`
+7. ❌ `.forEach()` → ✅ `.each()`
+8. ❌ `.filter()` → ✅ `.findAll()`
+9. ❌ String interpolation `${x}` → ✅ Use `"text" + x` (concat)
+
+### Immutability
+
+- **All collections are immutable**: Functions like `.add()`, `.set()`, `.remove()` return NEW collections
+- **Original unchanged**: `x: [1,2]; y: x.add(3)` → `x` is still `[1,2]`, `y` is `[1,2,3]`

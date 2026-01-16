@@ -1,0 +1,59 @@
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependencies
+node_modules/
+bower_components/
+vendor/
+
+# Build artifacts
+dist/
+build/
+*.o
+*.pyc
+*.pyo
+__pycache__/
+*.class
+
+# Environment
+.env
+.env.local
+.env.*.local
+*.local
+
+# Secrets
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+secrets.*
+
+# Temporary
+*.tmp
+*.temp
+.cache/

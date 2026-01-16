@@ -1,0 +1,327 @@
+---
+globs: *.axon,*.trio
+alwaysApply: false
+---
+
+# Axon Common Patterns & Best Practices
+
+## Pipeline Pattern (Dot Call Chaining)
+**ALWAYS prefer dot call chaining** for readable data processing pipelines:
+
+```axon
+// ❌ BAD: Nested function calls
+hisRollup(hisRead(readAll(kw), 2010-03), max, 1day)
+
+// ✅ GOOD: Dot call pipeline
+readAll(kw).hisRead(2010-03).hisRollup(max, 1day)
+```
+
+**Pattern**: `data.operation1().operation2().operation3()`
+
+## Trailing Lambda Pattern
+**Pull complex lambdas outside parentheses** for readability:
+
+```axon
+// ❌ BAD: Lambda inside parens (hard to read)
+list.sort((x, y) => x.size <=> y.size)
+
+// ✅ GOOD: Trailing lambda
+list.sort() (x, y) => x.size <=> y.size
+
+// ✅ ALSO GOOD: Single param, no parens
+list.map x => x * 2
+list.each day => echo(day)
+```
+
+## Partial Application Pattern
+**Use `_` placeholder** to create specialized functions:
+
+```axon
+// Create increment/decrement functions
+add: (a, b) => a + b
+inc: add(_, 1)
+dec: add(_, -1)
+inc(5)  // 6
+
+// Create specialized filters
+greaterThan: (threshold, val) => val > threshold
+over100: greaterThan(100, _)
+list.findAll(over100)
+```
+
+## Named Function Pattern
+**Use `:` to create reusable named functions**:
+
+```axon
+// Define once, use many times
+square: (x) => x * x
+[1,2,3].map(square)  // [1, 4, 9]
+
+// Multi-statement functions use do...end
+complexCalc: (a, b) => do
+  temp: a + b
+  result: temp * temp
+  result
+end
+```
+
+## Query Pattern
+**Filters are expressions, not strings**:
+
+```axon
+// ✅ Simple queries (bare expressions)
+site
+equip and siteRef==@abc123
+point and equipRef==@xyz and kind=="Number"
+
+// ✅ Reference following with ->
+equip and siteRef->dis=="Foo"  // Auto-resolves readById
+id->foo->bar  // Chain reference resolution
+
+// ✅ Explicit readAll
+readAll(site and geoCity=="Richmond")
+readAll(point and equipRef==xxx)
+```
+
+## History Analysis Pattern
+**Standard history workflow**:
+
+```axon
+// 1. Read records
+// 2. Get history data
+// 3. Rollup if needed
+// 4. Transform/filter
+// 5. Analyze
+
+// Example: Daily max demand over 200kW in March
+readAll(kw)
+  .hisRead(2010-03)
+  .hisRollup(max, 1day)
+  .hisFindAll(v => v > 200)
+
+// Example: Periods when temp > 75
+readAll(zoneTemp)
+  .hisRead(pastMonth)
+  .hisFindPeriods(v => v > 75)
+```
+
+## Grid Transform Pattern
+**Create, transform, aggregate grids**:
+
+```axon
+// Create from dicts
+sites: [{dis:"A", area:2300ft²}, {dis:"B", area:3100ft²}].toGrid
+
+// Transform rows
+sites.map r => r.set("areaM2", r->area.to(1m²))
+
+// Filter rows
+sites.findAll r => r->area > 2000ft²
+
+// Add computed column
+sites.addCol("category") r =>
+  if (r->area > 3000ft²) "large" else "small"
+
+// Aggregate
+sites.foldCol("area", sum)
+sites.all r => r->area > 1000ft²
+```
+
+## Error Handling Pattern
+**Use try/catch for error handling**:
+
+```axon
+// Simple: default value on error
+val: try getConfig("key") catch "default"
+
+// Complex: handle specific errors
+result: try do
+  data: readById(id)
+  process(data)
+catch (ex) do
+  if (ex->type == "NotFound") return null
+  throw ex  // Re-throw unexpected errors
+end
+```
+
+## Conditional Pattern
+**Use if expressions** (remember: no braces, use do...end):
+
+```axon
+// Simple ternary-style
+status: if (val > 100) "high" else "normal"
+
+// Multi-line with blocks
+category: if (val < 10) do
+  "small"
+else if (val < 100) do
+  "medium"
+else do
+  "large"
+end
+
+// Can omit 'end' before 'else'
+result: if (cond1) do
+  doA()
+else if (cond2) do
+  doB()
+else do
+  doC()
+end
+```
+
+## Iteration Patterns
+**Multiple ways to iterate**:
+
+```axon
+// Each: side effects
+list.each x => echo(x)
+dict.each((v, k) => echo(k + ": " + v))
+grid.each row => echo(row->dis)
+
+// Map: transform to new collection
+list.map x => x * 2
+dict.map v => v.toStr
+
+// Fold: reduce to single value
+list.fold(sum)
+list.fold((acc, x) => acc + x)
+grid.foldCol("area", sum)
+
+// Filter: subset matching condition
+list.findAll x => x > 10
+dict.findAll v => v.isNumber
+grid.findAll r => r->area < 2000
+
+// Find: first match
+list.find x => x > 10
+```
+
+## Date Range Shortcuts
+**Use date span helpers** for time-based queries:
+
+```axon
+// Current periods
+thisWeek()
+thisMonth()
+thisQuarter()
+thisYear()
+
+// Rolling windows
+pastWeek()   // Last 7 days
+pastMonth()  // Last 30 days
+pastYear()   // Last 365 days
+
+// Previous complete periods
+lastWeek()
+lastMonth()
+lastQuarter()
+lastYear()
+
+// Single dates
+today()
+yesterday()
+
+// Usage in history queries
+readAll(kw).hisRead(pastMonth)
+readAll(points).hisRead(lastQuarter).hisRollup(avg, 1day)
+```
+
+## Dict/Grid Access Pattern
+**Choose `[]` vs `->` based on expectations**:
+
+```axon
+// Use [] when key might not exist (returns null)
+val: dict["optionalKey"]
+if (val != null) doSomething(val)
+
+// Use -> when key MUST exist (throws UnknownNameErr)
+val: dict->requiredKey  // Meaningful error if missing
+
+// Auto-resolve refs with ->
+site: readById(equipId)->siteRef  // Gets siteRef value
+siteName: readById(equipId)->siteRef->dis  // Chains to get site's dis
+
+// Grid column access
+if (grid.has("area")) do
+  total: grid.foldCol("area", sum)
+end
+```
+
+## Units Pattern
+**Numbers with units** are first-class:
+
+```axon
+// Literals with units
+temp: 72°F
+power: 100kW
+duration: 5min
+area: 2300ft²
+
+// Conversion
+temp.to(1°C)  // Convert to Celsius
+area.to(1m²)  // Convert to square meters
+
+// Math preserves units
+100kW + 50kW  // 150kW
+100kW * 2     // 200kW
+100kWh / 1hr  // 100kW
+
+// Comparison requires same unit
+100kW > 50kW  // OK
+100kW > 50m   // ERROR: different units
+```
+
+## Scoping Pattern
+**Understanding Axon scoping**:
+
+```axon
+// Variables defined anywhere in function are visible everywhere
+if (condition) do
+  x: 5  // x is now visible outside this block
+end
+echo(x)  // Works! Prints 5
+
+// Nested functions capture outer scope (closures)
+counter: () => do
+  n: 0
+  inc: () => n = n + 1  // Captures n from outer scope
+  { get: ()=>n, inc: inc }  // Return dict of functions
+end
+
+c: counter()
+c.inc()
+c.inc()
+c.get()  // 2
+
+// Inner scope can shadow outer
+x: "outer"
+f: () => do
+  x: "inner"  // New variable, shadows outer x
+  x  // Returns "inner"
+end
+[f(), x]  // ["inner", "outer"]
+```
+
+## Immutability Pattern
+**All collections return new copies**:
+
+```axon
+// Original unchanged
+original: [1, 2, 3]
+modified: original.add(4)
+// original is still [1, 2, 3]
+// modified is [1, 2, 3, 4]
+
+// Chain modifications
+result: [1, 2, 3]
+  .add(4)
+  .set(0, 99)
+  .remove(2)
+// [99, 2, 4]
+
+// Same for dicts and grids
+d1: {a:1, b:2}
+d2: d1.set("c", 3)  // d1 unchanged
+d3: d2.remove("a")  // d2 unchanged
+```

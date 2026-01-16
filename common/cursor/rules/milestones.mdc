@@ -1,0 +1,8 @@
+---
+description: "Use clear, prudent, milestones"
+alwaysApply: true
+---
+
+# Use Milestones
+
+Always use extremely clear, wise, prudent milestones when implementing fixes, features etc. After each milestone, tell the user which files changed, why, and how they can verify it worked (primarily through a browser if its a web app).

@@ -1,0 +1,10 @@
+---
+description: "Always plan before implementing; never code without explicit approval"
+alwaysApply: true
+---
+
+# Plan First
+
+**NEVER implement without a plan.** If no plan exists, create one and STOP. List files, changes, risks—then wait for "OK."
+
+No surprises. No "I'll just quickly fix this." Plan → Approve → Execute.

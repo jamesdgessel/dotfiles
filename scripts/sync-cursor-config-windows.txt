@@ -1,0 +1,87 @@
+# Sync Cursor Configuration
+# Backs up .cursor/ config (rules, commands, hooks, mcp) to dotfiles
+
+param(
+    [switch]$DryRun,
+    [switch]$Reverse  # Install from dotfiles to active Cursor
+)
+
+$cursorSource = "$env:USERPROFILE\.cursor"
+$cursorDest = "$PSScriptRoot\..\common\cursor"
+
+function Sync-CursorFiles {
+    param(
+        [string]$SourceRoot,
+        [string]$DestRoot,
+        [string]$RelativePath,
+        [string]$Filter = "*"
+    )
+    
+    $srcPath = Join-Path $SourceRoot $RelativePath
+    $dstPath = Join-Path $DestRoot $RelativePath
+    
+    if (-not (Test-Path $srcPath)) {
+        Write-Host "  [SKIP] $RelativePath not found" -ForegroundColor Gray
+        return
+    }
+    
+    $files = Get-ChildItem -Path $srcPath -Filter $Filter -Recurse -File
+    Write-Host "  Found $($files.Count) files in $RelativePath" -ForegroundColor Cyan
+    
+    foreach ($file in $files) {
+        $relativeTo = $file.FullName.Substring($srcPath.Length + 1)
+        $destFile = Join-Path $dstPath $relativeTo
+        $destDir = Split-Path $destFile
+        
+        if (-not (Test-Path $destDir)) {
+            New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+        }
+        
+        if ($DryRun) {
+            Write-Host "    [DRY] $relativeTo" -ForegroundColor Gray
+        } else {
+            Copy-Item $file.FullName $destFile -Force
+            Write-Host "    ✓ $relativeTo" -ForegroundColor Green
+        }
+    }
+}
+
+if ($Reverse) {
+    Write-Host "Installing Cursor config from dotfiles..." -ForegroundColor Cyan
+    $src = $cursorDest
+    $dst = $cursorSource
+} else {
+    Write-Host "Backing up Cursor config to dotfiles..." -ForegroundColor Cyan
+    $src = $cursorSource
+    $dst = $cursorDest
+}
+
+# Sync directories
+Sync-CursorFiles $src $dst "rules" "*.mdc"
+Sync-CursorFiles $src $dst "commands" "*.md"
+Sync-CursorFiles $src $dst "hooks" "*.ps1"
+
+# Sync individual files
+foreach ($file in @("hooks.json", "mcp.json")) {
+    $srcFile = Join-Path $src $file
+    $dstFile = Join-Path $dst $file
+    
+    if (Test-Path $srcFile) {
+        if ($DryRun) {
+            Write-Host "  [DRY] $file" -ForegroundColor Gray
+        } else {
+            Copy-Item $srcFile $dstFile -Force
+            Write-Host "  ✓ $file" -ForegroundColor Green
+        }
+    } else {
+        Write-Host "  [SKIP] $file not found" -ForegroundColor Yellow
+    }
+}
+
+if ($Reverse) {
+    Write-Host "`nCursor config installed from dotfiles!" -ForegroundColor Green
+    Write-Host "Restart Cursor to apply changes." -ForegroundColor Cyan
+} else {
+    Write-Host "`nCursor config backed up to dotfiles!" -ForegroundColor Green
+    Write-Host "Location: $cursorDest" -ForegroundColor White
+}

@@ -1,0 +1,42 @@
+---
+description: "Standards for creating commands, rules, and hooks"
+alwaysApply: false
+---
+
+# Meta: Creating Configuration
+
+When creating **commands**, **rules**, or **hooks**, follow these standards exactly.
+
+## Commands (`.cursor/commands/*.md`)
+
+- **150-300 words**, 5-12 bullet directives
+- **Structure:** Goal → Inputs (${placeholders}) → Steps → Output → Guardrails
+- **Single-purpose**: one job per command
+- **Plan-first**: if no plan exists, create and STOP
+- **Imperative tone**: "Do X. Don't Y. If Z, stop and ask."
+- **Measurable outputs**: diff/table/list, never vague
+- Quality gate: <60s read, one goal, numbered steps, unambiguous output
+
+## Rules (`.cursor/rules/*.mdc`)
+
+- **Short & strong**: max 15 lines including frontmatter
+- **Frontmatter required**: description + alwaysApply (true/false) + optional globs
+- **Imperative language**: "NEVER", "Always", "Maximum", no hedging
+- **Single concern**: one rule per file (naming, patterns, architecture)
+- **Examples when helpful**: ✅ good vs ❌ bad patterns
+
+## Hooks (`.cursor/hooks/*.ps1`)
+
+- **PowerShell** for Windows compatibility
+- **JSON I/O**: `$input | ConvertFrom-Json` → process → `ConvertTo-Json | Write-Output`
+- **Control hooks** (beforeShellExecution, beforeReadFile): return `continue`, `permission`, `userMessage`, `agentMessage`
+- **Notification hooks** (afterFileEdit, stop): log to console, exit 0
+- **Enforce existing rules**: reference specific .mdc files in comments
+- **Non-blocking warnings** preferred over hard blocks (except security/policy violations)
+
+## File Locations
+
+- Commands: `.cursor/commands/<name>.md`
+- Rules: `.cursor/rules/<name>.mdc`
+- Hooks: `.cursor/hooks/<name>.ps1`
+- Hook registration: `.cursor/hooks.json`
